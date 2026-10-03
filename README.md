@@ -1,1 +1,1 @@
-# FBISE-CO-Cirricular-Activities-Portal
+# FBISE-CO-Curricular-Activities-Portal
