@@ -109,10 +109,11 @@ Save the file. **Never commit `.env`.**
 Then create the tables. In the VS Code terminal (``Ctrl + ` ``):
 
 ```
-php artisan migrate
+php artisan migrate --seed
+php artisan storage:link
 ```
 
-You should see several lines ending in **DONE**.
+You should see several lines ending in **DONE**, then a table of demo accounts. All demo accounts use the password **`Demo@12345`** (for example username `admin` or `institute1`). See README.md for the full list.
 
 ---
 
@@ -132,7 +133,7 @@ php artisan serve
 
 Open **http://127.0.0.1:8000** in your browser.
 
-✅ You see a **blue navbar** ("FBISE Sports Portal"), **"Setup working ✅"** and a green **"Bootstrap is loaded"** button.
+✅ You see the **FBISE Sports Management Portal** home page. Click **Institute Login** and sign in with a demo account.
 
 Reply in the group: **"Setup working"**. Stop both terminals with `Ctrl + C`.
 
