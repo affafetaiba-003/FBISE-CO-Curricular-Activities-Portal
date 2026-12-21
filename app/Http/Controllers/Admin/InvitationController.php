@@ -39,13 +39,16 @@ class InvitationController extends Controller
     public function create(Request $request)
     {
         $parent = $request->filled('amend') ? Invitation::published()->findOrFail($request->amend) : null;
+        // "Create invitation" from a game page: start with that game and its nomination deadline
+        $fromGame = ! $parent && $request->filled('game') ? Game::find($request->integer('game')) : null;
+        $gameDeadline = $fromGame?->nominationsOpen() ? $fromGame->nomination_deadline : null;
 
         $invitation = new Invitation([
-            'game_id' => $parent?->game_id,
+            'game_id' => $parent?->game_id ?? $fromGame?->id,
             'reply_type' => $parent?->reply_type ?? 'nomination',
             'subject' => $parent ? 'Amendment: '.$parent->subject : null,
             'body' => $parent?->body,
-            'deadline_at' => $parent?->deadline_at,
+            'deadline_at' => $parent?->deadline_at ?? $gameDeadline,
             'eligibility_cutoff_date' => $parent?->eligibility_cutoff_date,
             'recipient_criteria' => $parent?->recipient_criteria ?? ['mode' => 'all'],
         ]);

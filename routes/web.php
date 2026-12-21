@@ -150,8 +150,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
     Route::get('activity-logs', [Admin\AuditLogController::class, 'index'])->name('audit.index');
-    Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
-    Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 
     // Super Admin: administrator accounts
     Route::middleware('role:super_admin')->group(function () {

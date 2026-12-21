@@ -16,6 +16,8 @@
             <div><dt>Level</dt><dd>{{ $game->levelLabel() }}</dd></div>
             <div><dt>Age limit</dt><dd>{{ $game->max_age ? $game->max_age.' years' : 'Not specified' }}</dd></div>
             <div><dt>Team size</dt><dd>{{ $game->teamSizeLabel() }}</dd></div>
+            @if($game->nomination_deadline)<div><dt>Nominations close</dt><dd>{{ $game->nomination_deadline->format('d M Y') }}@if($game->nominationsOpen())<div class="small fw-normal"><span data-countdown="{{ $game->nomination_deadline->toIso8601String() }}"></span></div>@endif</dd></div>@endif
+            @if($game->eventDateRange())<div><dt>Event dates</dt><dd>{{ $game->eventDateRange() }}@if($game->event_venue)<div class="small fw-normal text-muted">{{ $game->event_venue }}</div>@endif</dd></div>@endif
         </dl>
         <div class="row g-5">
             <div class="col-lg-8 fb-prose">
