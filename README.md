@@ -110,11 +110,31 @@ php artisan key:generate
    ```
    Leave it empty if your MySQL root user has no password (DBngin default on Mac).
 
-### Create the tables
+### Create the tables and demo data
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
+php artisan storage:link
 ```
+
+`--seed` fills the database with **fictional demo data** (institutes, games, invitations, players). To start again from scratch at any time: `php artisan migrate:fresh --seed`.
+
+`storage:link` makes uploaded gallery photos, news PDFs and game rules visible on the website.
+
+### Demo accounts
+
+All demo accounts use the password **`Demo@12345`**. Sign in with the username or the email.
+
+| Role | Username | What to try |
+|---|---|---|
+| Super Admin | `superadmin` | Everything, including managing administrator accounts |
+| FBISE Admin | `admin` | Invitations, tracking, reviewing replies, team selection, reports |
+| Institute (boys college) | `institute1` | Has a submitted Cricket nomination and a saved team |
+| Institute (girls college) | `institute2` | Has a selected Volleyball team and a selection letter |
+| Institute (co-ed school) | `institute3` | Has a reply returned for correction and an open query |
+| Institute (pending) | `institute5` | Cannot sign in until an admin approves it |
+
+All demo records are labelled "(Demo)" and are not real FBISE data.
 
 ---
 
@@ -132,7 +152,31 @@ npm run dev
 php artisan serve
 ```
 
-Open **http://127.0.0.1:8000**. If you see the blue navbar and the green "Bootstrap is loaded" button, your setup is complete. ✅
+Open **http://127.0.0.1:8000**. You should see the FBISE Sports Management Portal home page. Click **Institute Login** and sign in with a demo account. ✅
+
+### Scheduled tasks (deadline reminders)
+
+Two-day deadline reminders, "deadline passed" alerts and scheduled invitation publishing run from one command. To run it by hand while testing:
+
+```bash
+php artisan portal:process-deadlines
+```
+
+On the live server, add this single cron entry so it runs automatically:
+
+```
+* * * * * cd /path-to-project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+### Emails
+
+Locally, `MAIL_MAILER=log` writes every email (password links, notifications) to `storage/logs/laravel.log` instead of sending it. Open that file to find password reset links while testing. Set real SMTP details in `.env` on the server.
+
+### Run the automated tests
+
+```bash
+php artisan test
+```
 
 Stop either terminal with `Ctrl + C`.
 
@@ -226,7 +270,15 @@ resources/css/app.css    → Custom styles
 resources/js/app.js      → Vanilla JavaScript
 routes/web.php           → Page routes
 routes/api.php           → API endpoints
-docs/                    → Feasibility report, SRS, diagrams
+app/Http/Controllers/Admin/      → FBISE admin dashboard modules
+app/Http/Controllers/Institute/  → Institute dashboard modules (all data scoped to the signed-in institute)
+app/Services/            → Invitation publishing, nomination validation, reports, PDF and Excel
+config/portal.php        → Branding, regions, game options, security and upload limits
+resources/views/admin/   → Admin pages
+resources/views/institute/ → Institute pages
+resources/views/public/  → Public website pages
+resources/views/pdf/     → PDF letters, receipts and reports
+Reports/                 → Feasibility report and SRS
 ```
 
 ---
@@ -244,9 +296,28 @@ docs/                    → Feasibility report, SRS, diagrams
 | `Vite manifest not found` | Run `npm install`, then `npm run dev` |
 | `No application encryption key` | Run `php artisan key:generate` |
 | Changes don't show after pulling | Run `composer install`, `npm install`, `php artisan migrate` |
+| Uploaded images or PDFs show as broken links | Run `php artisan storage:link` |
+| `Class "Dompdf\Dompdf" not found` or `PhpOffice` not found | Run `composer install` |
+| Need a password reset link locally | Look in `storage/logs/laravel.log` (emails are logged locally) |
 
 ---
 
 ## Team
 
 Aamina Khalid · Affaf e Taiba · Faaiz Ahmed · Hania Atiq · Hifsa Eman · Imtiaz Hussain · Menahil · Rameeha Zia · Zakaullah Khan · Zarshad Khan
+
+## What's new — December redesign
+
+- **New look**: institutional white, deep navy and royal blue with green/gold accents, Open Sans type, fewer boxes.
+- **News ticker** under the menu: announcements plus upcoming trials and matches. Pauses on hover; refreshes every 2 minutes.
+- **Support chat** ("Need help?" button): instant answers from FAQs; questions can be sent to the Sports Directorate and answered from **Admin → Support Chat**.
+- **Athlete Spotlight** (`/spotlight`): editorial profiles with stat badges and achievement timelines. Managed in **Admin → Athlete Spotlight**. A profile is only public when consent is confirmed.
+- **Events & Trials** (`/events`): timeline of tournaments and trials with instant filters by sport, region and type. Managed in **Admin → Events & Trials**.
+
+After pulling these changes run:
+
+```bash
+php artisan migrate        # adds the athletes, sport_events and support chat tables
+# or, to reload all demo data from scratch:
+php artisan migrate:fresh --seed
+```
