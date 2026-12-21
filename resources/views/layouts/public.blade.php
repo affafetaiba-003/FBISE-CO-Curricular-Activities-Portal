@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Home') | FBISE {{ config('portal.portal_name') }}</title>
     <meta name="description" content="FBISE Sports Management Portal — sports invitations, events, trials, athlete stories, news and gallery for FBISE affiliated institutions.">
-    <meta name="theme-color" content="#0b2545">
+    <meta name="theme-color" content="#24aae2">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,9 @@
 <a href="#main" class="skip-link">Skip to main content</a>
 
 <div class="fb-utility">
-    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Sports Directorate, {{ config('portal.board_name') }}</span>
-        <span>
+    <div class="container d-flex justify-content-between flex-wrap">
+        <span class="fb-tagline">Sports Directorate · FBISE</span>
+        <span class="fb-util-links">
             <a href="{{ config('portal.main_website') }}" target="_blank" rel="noopener">FBISE Main Website</a>
             <span class="sep">|</span>
             <a href="{{ route('contact') }}">Contact</a>

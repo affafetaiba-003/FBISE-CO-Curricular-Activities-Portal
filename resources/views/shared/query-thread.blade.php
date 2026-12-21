@@ -2,7 +2,7 @@
 @section('title', 'Query')
 @section('header', $thread->subject)
 @section('subheader')
-    {{ $thread->invitation->reference_no }} · {{ $thread->invitation->game->name }} · {{ $thread->institute->name }}
+    @if($thread->invitation){{ $thread->invitation->reference_no }} · {{ $thread->invitation->game?->name }}@else General query @endif · {{ $thread->institute->name }}
 @endsection
 @section('actions')
     @include('partials.status', ['status' => $thread->status])

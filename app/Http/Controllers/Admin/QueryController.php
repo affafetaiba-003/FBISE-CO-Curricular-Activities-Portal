@@ -38,7 +38,7 @@ class QueryController extends Controller
         $query->update(['status' => $request->boolean('close') ? 'closed' : 'answered', 'last_message_at' => now()]);
 
         Notify::institute($query->institute, 'FBISE replied to your query',
-            "Re: {$query->subject} ({$query->invitation->reference_no})", route('institute.queries.show', $query));
+            "Re: {$query->subject}".($query->invitation ? " ({$query->invitation->reference_no})" : ''), route('institute.queries.show', $query));
 
         return back()->with('success', 'Reply sent.');
     }

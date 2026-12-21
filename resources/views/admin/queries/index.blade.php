@@ -12,7 +12,7 @@
     @forelse($queries as $q)
         <tr>
             <td><a href="{{ route('admin.queries.show', $q) }}" class="fw-semibold">{{ $q->subject }}</a> @if($q->unread_count)<span class="badge text-bg-warning">{{ $q->unread_count }} new</span>@endif</td>
-            <td>{{ $q->institute->name }}</td><td class="small">{{ $q->invitation->reference_no }}</td>
+            <td>{{ $q->institute->name }}</td><td class="small">{{ $q->invitation?->reference_no ?? 'General' }}</td>
             <td>@include('partials.status', ['status' => $q->status])</td>
             <td class="small">{{ optional($q->last_message_at)->diffForHumans() }}</td>
             <td class="text-end"><a href="{{ route('admin.queries.show', $q) }}" class="btn btn-sm btn-outline-primary">Open</a></td>

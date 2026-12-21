@@ -154,4 +154,17 @@ class PortalTest extends TestCase
     {
         $this->getJson(route('support.faq', ['q' => 'nominate players']))->assertOk()->assertJsonStructure(['results']);
     }
+
+    public function test_institute_can_send_general_query_without_invitation(): void
+    {
+        $user = User::where('username', 'institute1')->first();
+        $this->actingAs($user)->get(route('institute.queries.new'))->assertOk();
+        $this->actingAs($user)->post(route('institute.queries.store-general'), [
+            'subject' => 'Registration question', 'body' => 'How do we add a new sport?',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('invitation_queries', ['subject' => 'Registration question', 'invitation_id' => null]);
+
+        $admin = User::where('username', 'admin')->first();
+        $this->actingAs($admin)->get(route('admin.queries.index'))->assertOk()->assertSee('Registration question');
+    }
 }

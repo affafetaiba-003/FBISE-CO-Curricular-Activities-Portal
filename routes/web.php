@@ -185,6 +185,8 @@ Route::prefix('institute')->name('institute.')->middleware(['auth', 'role:instit
     Route::get('selection-letters/{reply}', [Institute\ReplyController::class, 'selectionLetter'])->name('selections.letter');
 
     Route::get('queries', [Institute\QueryController::class, 'index'])->name('queries.index');
+    Route::get('queries/new', [Institute\QueryController::class, 'createGeneral'])->name('queries.new');
+    Route::post('queries', [Institute\QueryController::class, 'storeGeneral'])->name('queries.store-general');
     Route::get('invitations/{invitation}/queries/create', [Institute\QueryController::class, 'create'])->name('queries.create');
     Route::post('invitations/{invitation}/queries', [Institute\QueryController::class, 'store'])->name('queries.store');
     Route::get('queries/{query}', [Institute\QueryController::class, 'show'])->name('queries.show');
