@@ -27,7 +27,6 @@
         ],
         'System' => array_filter([
             auth()->user()->isSuperAdmin() ? $item('admin.users.index', 'Administrators', 'admin.users.*') : null,
-            $item('admin.settings.edit', 'Settings', 'admin.settings.*'),
             $item('account.edit', 'My Profile', 'account.*'),
         ]),
     ];

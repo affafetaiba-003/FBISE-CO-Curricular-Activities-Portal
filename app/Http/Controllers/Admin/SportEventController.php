@@ -25,7 +25,10 @@ class SportEventController extends Controller
 
     public function create()
     {
-        return view('admin.events.form', $this->formData(new SportEvent(['type' => 'tournament', 'status' => 'scheduled', 'is_published' => true])));
+        return view('admin.events.form', $this->formData(new SportEvent([
+            'type' => request('game') ? 'trial' : 'tournament', 'status' => 'scheduled', 'is_published' => true,
+            'game_id' => request()->integer('game') ?: null,
+        ])));
     }
 
     public function store(Request $request)

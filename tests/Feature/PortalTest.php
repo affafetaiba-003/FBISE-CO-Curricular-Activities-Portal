@@ -94,7 +94,7 @@ class PortalTest extends TestCase
         $admin = User::where('username', 'superadmin')->first();
         foreach (['admin.dashboard', 'admin.institutes.index', 'admin.games.index', 'admin.invitations.index', 'admin.replies.index',
             'admin.queries.index', 'admin.news.index', 'admin.gallery.index', 'admin.faqs.index', 'admin.reports.index',
-            'admin.audit.index', 'admin.users.index', 'admin.settings.edit', 'admin.events.index', 'admin.events.create',
+            'admin.audit.index', 'admin.users.index', 'admin.events.index', 'admin.events.create',
             'admin.athletes.index', 'admin.athletes.create', 'admin.support.index'] as $route) {
             $this->actingAs($admin)->get(route($route))->assertOk();
         }
@@ -166,5 +166,33 @@ class PortalTest extends TestCase
 
         $admin = User::where('username', 'admin')->first();
         $this->actingAs($admin)->get(route('admin.queries.index'))->assertOk()->assertSee('Registration question');
+    }
+
+    public function test_game_page_schedule_creates_timeline_event_and_prefills_invitation(): void
+    {
+        $admin = User::where('username', 'admin')->first();
+        $game = \App\Models\Game::where('name', 'Hockey')->first() ?? \App\Models\Game::first();
+        $deadline = now()->addDays(10)->setTime(17, 0);
+
+        $this->actingAs($admin)->put(route('admin.games.update', $game), [
+            'name' => $game->name, 'category' => $game->category, 'gender' => $game->gender, 'level' => $game->level,
+            'min_team_size' => $game->min_team_size, 'max_team_size' => $game->max_team_size, 'is_active' => 1,
+            'nomination_deadline' => $deadline->format('Y-m-d\\TH:i'),
+            'event_starts_on' => now()->addDays(20)->toDateString(), 'event_ends_on' => now()->addDays(22)->toDateString(),
+            'event_venue' => 'Test Ground',
+        ])->assertSessionHasNoErrors();
+
+        $game->refresh();
+        $this->assertNotNull($game->season_event_id);
+        $this->assertDatabaseHas('sport_events', ['id' => $game->season_event_id, 'venue' => 'Test Ground', 'is_published' => 1]);
+        $this->actingAs($admin)->get(route('admin.games.edit', $game))->assertOk()->assertSee('Schedule');
+        $this->actingAs($admin)->get(route('admin.invitations.create', ['game' => $game->id]))->assertOk()->assertSee($deadline->format('Y-m-d\\TH:i'));
+
+        // deadline after the event start is rejected
+        $this->actingAs($admin)->put(route('admin.games.update', $game), [
+            'name' => $game->name, 'category' => $game->category, 'gender' => $game->gender, 'level' => $game->level,
+            'min_team_size' => $game->min_team_size, 'max_team_size' => $game->max_team_size,
+            'nomination_deadline' => now()->addDays(30)->format('Y-m-d\\TH:i'), 'event_starts_on' => now()->addDays(20)->toDateString(),
+        ])->assertSessionHasErrors('nomination_deadline');
     }
 }
